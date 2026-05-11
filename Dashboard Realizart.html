@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Realizart</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9f9f8; color: #1a1a1a; padding: 2rem; }
+.dash { max-width: 900px; margin: 0 auto; }
+
+/* TOPBAR */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.topbar h1 { font-size: 24px; font-weight: 600; color: #1E1E1D; letter-spacing: -0.5px; }
+.topbar-right { display: flex; align-items: center; gap: 15px; }
+.topbar span { font-size: 13px; color: #666; letter-spacing: 0.5px; text-transform: uppercase; }
+.logo-dot { width: 8px; height: 8px; background: #FF4444; border-radius: 50%; display: inline-block; margin-left: 6px; }
+
+/* TABS */
+.tabs { display: flex; gap: 8px; margin-bottom: 2rem; border-bottom: 1px solid #e0ddd8; }
+.tab-btn { padding: 12px 16px; background: transparent; border: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s; border-bottom: 3px solid transparent; }
+.tab-btn:hover { color: #1a1a1a; }
+.tab-btn.active { color: #5D82AE; border-bottom-color: #5D82AE; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* BUTTONS */
+.edit-btn { font-size: 12px; padding: 8px 14px; border-radius: 6px; cursor: pointer; border: 0.5px solid #ccc; background: #fff; color: #1E1E1D; font-weight: 500; transition: all 0.2s; }
+.edit-btn:hover { background: #f0eeeb; color: #1E1E1D; }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+.kpi { background: #f0eeeb; border-radius: 8px; padding: 16px; border-left: 3px solid #5D82AE; }
+.kpi-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; font-weight: 600; }
+.kpi-value { font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 4px; color: #1E1E1D; }
+.kpi-sub { font-size: 12px; color: #5D82AE; font-weight: 500; }
+
+.kpi.danger { border-left-color: #FF4444; }
+.kpi.danger .kpi-value { color: #FF4444; }
+.kpi.danger .kpi-sub { color: #FF4444; }
+
+.kpi.success { border-left-color: #5D82AE; }
+.kpi.success .kpi-value { color: #5D82AE; }
+
+/* ALERTS */
+.alerts { margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 8px; }
+.alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; border-left: 3px solid #FF4444; background: #f0eeeb; color: #1E1E1D; }
+
+/* SECTION LABEL */
+.section-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; margin-top: 2rem; }
+
+/* CARD */
+.card { background: #fff; border: 0.5px solid #e0ddd8; border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; }
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+thead th { background: #f0eeeb; color: #999; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 10px 14px; text-align: left; border-bottom: 0.5px solid #e0ddd8; }
+tbody tr { border-bottom: 0.5px solid #e0ddd8; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #fafaf9; }
+td { padding: 12px 14px; vertical-align: middle; }
+
+/* AVATAR */
+.av { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-right: 8px; flex-shrink: 0; }
+.name-cell { display: flex; align-items: center; }
+
+/* BAR */
+.bar-wrap { display: flex; align-items: center; gap: 8px; }
+.bar-track { flex: 1; height: 8px; background: #e5e3de; border-radius: 99px; overflow: hidden; min-width: 80px; }
+.bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5D82AE 0%, #7FA3C8 100%); }
+.bar-pct { font-size: 13px; font-weight: 700; min-width: 35px; text-align: right; color: #5D82AE; }
+
+/* WEEKS */
+.weeks { display: flex; gap: 4px; }
+.wk { width: 16px; height: 16px; border-radius: 4px; font-size: 9px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
+.wk.ok { background: #5D82AE; }
+.wk.pending { background: #FF4444; }
+.wk.empty { background: #e5e3de; }
+
+/* BADGE */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-concluido { background: #5D82AE; color: white; }
+.badge-pendente { background: #FF4444; color: white; }
+
+.dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
+
+.tasks-badge { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #e5e3de; color: #1E1E1D; font-weight: 600; }
+.tasks-badge.high { background: #FF4444; color: white; }
+
+/* EDIT PANEL */
+.edit-panel { background: #e5e3de; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; display: none; }
+.edit-panel h3 { font-size: 13px; font-weight: 700; margin-bottom: 1rem; color: #1E1E1D; }
+.edit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.edit-field { display: flex; flex-direction: column; gap: 4px; }
+.edit-field label { font-size: 11px; color: #1E1E1D; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.edit-field input { font-size: 13px; padding: 8px 10px; border-radius: 6px; border: 0.5px solid #1E1E1D; background: #fff; color: #1E1E1D; width: 100%; }
+
+.row-edit { border-bottom: 0.5px solid #1E1E1D; padding-bottom: 12px; margin-bottom: 12px; }
+.row-edit:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.row-edit-header { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #1E1E1D; }
+.row-edit-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.apply-btn { font-size: 12px; padding: 10px 16px; border-radius: 6px; cursor: pointer; border: 0.5px solid #1E1E1D; background: #1E1E1D; color: #fff; font-weight: 700; margin-top: 1rem; transition: all 0.2s; }
+.apply-btn:hover { background: #fff; color: #1E1E1D; }
+
+@media (max-width: 600px) { 
+  .kpis { grid-template-columns: repeat(2, 1fr); } 
+  .edit-grid, .row-edit-fields { grid-template-columns: repeat(2, 1fr); }
+  .topbar { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .tabs { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="topbar">
+    <div><h1>realizart<span class="logo-dot"></span></h1></div>
+    <div class="topbar-right">
+      <button class="edit-btn" onclick="toggleEdit()" id="edit-toggle-btn">✏️ Editar</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('semana1')">📅 Semana 1</button>
+    <button class="tab-btn" onclick="switchTab('semana2')">📅 Semana 2</button>
+    <button class="tab-btn" onclick="switchTab('semana3')">📅 Semana 3</button>
+    <button class="tab-btn" onclick="switchTab('semana4')">📅 Semana 4</button>
+    <button class="tab-btn" onclick="switchTab('mes')">📊 Mês</button>
+  </div>
+
+  <!-- EDIT PANEL -->
+  <div id="edit-panel" class="edit-panel">
+    <h3>⚙️ Editar dados</h3>
+    <div id="edit-content"></div>
+    <button class="apply-btn" onclick="applyData()">✅ Aplicar</button>
+  </div>
+
+  <!-- SEMANA 1 -->
+  <div id="semana1" class="tab-content active">
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.5px;">Maio 2026 · Semana 1</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Tarefas</div><div class="kpi-value" id="kpi-s1-tarefas">20</div><div class="kpi-sub" id="kpi-s1-sub">8 concluídas</div></div>
+      <div class="kpi danger"><div class="kpi-label">Pendentes</div><div class="kpi-value" id="kpi-s1-pendentes">12</div><div class="kpi-sub">60%</div></div>
+      <div class="kpi success"><div class="kpi-label">Taxa</div><div class="kpi-value" id="kpi-s1-pct">40%</div><div class="kpi-sub" id="kpi-s1-pct-sub">8 de 20</div></div>
+      <div class="kpi"><div class="kpi-label">Colaboradores</div><div class="kpi-value">6</div><div class="kpi-sub">ativos</div></div>
+    </div>
+    <div id="alerts-s1" class="alerts"></div>
+    <div class="section-label">Status dos colaboradores</div>
+    <div class="card">
+      <table>
+        <colgroup><col style="width:22%"><col style="width:26%"><col style="width:14%"><col style="width:18%"><col style="width:20%"></colgroup>
+        <thead><tr><th>Colaborador</th><th>Progresso</th><th>Hoje</th><th>Concluído</th><th>Status</th></tr></thead>
+        <tbody id="colab-s1"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SEMANA 2 -->
+  <div id="semana2" class="tab-content">
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.5px;">Maio 2026 · Semana 2</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Tarefas</div><div class="kpi-value" id="kpi-s2-tarefas">20</div><div class="kpi-sub" id="kpi-s2-sub">8 concluídas</div></div>
+      <div class="kpi danger"><div class="kpi-label">Pendentes</div><div class="kpi-value" id="kpi-s2-pendentes">12</div><div class="kpi-sub">60%</div></div>
+      <div class="kpi success"><div class="kpi-label">Taxa</div><div class="kpi-value" id="kpi-s2-pct">40%</div><div class="kpi-sub" id="kpi-s2-pct-sub">8 de 20</div></div>
+      <div class="kpi"><div class="kpi-label">Colaboradores</div><div class="kpi-value">6</div><div class="kpi-sub">ativos</div></div>
+    </div>
+    <div id="alerts-s2" class="alerts"></div>
+    <div class="section-label">Status dos colaboradores</div>
+    <div class="card">
+      <table>
+        <colgroup><col style="width:22%"><col style="width:26%"><col style="width:14%"><col style="width:18%"><col style="width:20%"></colgroup>
+        <thead><tr><th>Colaborador</th><th>Progresso</th><th>Hoje</th><th>Concluído</th><th>Status</th></tr></thead>
+        <tbody id="colab-s2"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SEMANA 3 -->
+  <div id="semana3" class="tab-content">
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.5px;">Maio 2026 · Semana 3</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Tarefas</div><div class="kpi-value" id="kpi-s3-tarefas">20</div><div class="kpi-sub" id="kpi-s3-sub">8 concluídas</div></div>
+      <div class="kpi danger"><div class="kpi-label">Pendentes</div><div class="kpi-value" id="kpi-s3-pendentes">12</div><div class="kpi-sub">60%</div></div>
+      <div class="kpi success"><div class="kpi-label">Taxa</div><div class="kpi-value" id="kpi-s3-pct">40%</div><div class="kpi-sub" id="kpi-s3-pct-sub">8 de 20</div></div>
+      <div class="kpi"><div class="kpi-label">Colaboradores</div><div class="kpi-value">6</div><div class="kpi-sub">ativos</div></div>
+    </div>
+    <div id="alerts-s3" class="alerts"></div>
+    <div class="section-label">Status dos colaboradores</div>
+    <div class="card">
+      <table>
+        <colgroup><col style="width:22%"><col style="width:26%"><col style="width:14%"><col style="width:18%"><col style="width:20%"></colgroup>
+        <thead><tr><th>Colaborador</th><th>Progresso</th><th>Hoje</th><th>Concluído</th><th>Status</th></tr></thead>
+        <tbody id="colab-s3"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SEMANA 4 -->
+  <div id="semana4" class="tab-content">
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.5px;">Maio 2026 · Semana 4</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Tarefas</div><div class="kpi-value" id="kpi-s4-tarefas">20</div><div class="kpi-sub" id="kpi-s4-sub">8 concluídas</div></div>
+      <div class="kpi danger"><div class="kpi-label">Pendentes</div><div class="kpi-value" id="kpi-s4-pendentes">12</div><div class="kpi-sub">60%</div></div>
+      <div class="kpi success"><div class="kpi-label">Taxa</div><div class="kpi-value" id="kpi-s4-pct">40%</div><div class="kpi-sub" id="kpi-s4-pct-sub">8 de 20</div></div>
+      <div class="kpi"><div class="kpi-label">Colaboradores</div><div class="kpi-value">6</div><div class="kpi-sub">ativos</div></div>
+    </div>
+    <div id="alerts-s4" class="alerts"></div>
+    <div class="section-label">Status dos colaboradores</div>
+    <div class="card">
+      <table>
+        <colgroup><col style="width:22%"><col style="width:26%"><col style="width:14%"><col style="width:18%"><col style="width:20%"></colgroup>
+        <thead><tr><th>Colaborador</th><th>Progresso</th><th>Hoje</th><th>Concluído</th><th>Status</th></tr></thead>
+        <tbody id="colab-s4"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MÊS -->
+  <div id="mes" class="tab-content">
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.5px;">Maio 2026 · Resumo do Mês</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Total de tarefas</div><div class="kpi-value" id="kpi-mes-tarefas">80</div><div class="kpi-sub" id="kpi-mes-sub">32 concluídas</div></div>
+      <div class="kpi danger"><div class="kpi-label">Pendentes</div><div class="kpi-value" id="kpi-mes-pendentes">48</div><div class="kpi-sub">60%</div></div>
+      <div class="kpi success"><div class="kpi-label">Taxa geral</div><div class="kpi-value" id="kpi-mes-pct">40%</div><div class="kpi-sub" id="kpi-mes-pct-sub">32 de 80</div></div>
+      <div class="kpi"><div class="kpi-label">Colaboradores</div><div class="kpi-value">6</div><div class="kpi-sub">ativos</div></div>
+    </div>
+    <div class="section-label">Desempenho do mês</div>
+    <div class="card">
+      <table>
+        <colgroup><col style="width:22%"><col style="width:18%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
+        <thead><tr><th>Colaborador</th><th>Total</th><th>Concluído</th><th>Pendente</th><th>Taxa</th><th>Status</th></tr></thead>
+        <tbody id="colab-mes"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const AVATAR_COLORS = [
+  {bg:'#5D82AE',color:'#fff'},{bg:'#FF4444',color:'#fff'},
+  {bg:'#CBC5B8',color:'#1E1E1D'},{bg:'#7FA3C8',color:'#fff'},
+  {bg:'#E67E50',color:'#fff'},{bg:'#1E1E1D',color:'#fff'}
+];
+
+let state = {
+  semanas: [
+    { 
+      nome: 'Semana 1',
+      tarefas: 20, concluidas: 8,
+      pessoas: [
+        {nome:'Victoria', prog:50, pendentes:2, concluida: false},
+        {nome:'Sabrina',  prog:0,  pendentes:3, concluida: false},
+        {nome:'Ester',    prog:100, pendentes:0, concluida: true},
+        {nome:'Rafael',   prog:50, pendentes:2, concluida: false},
+        {nome:'Samuel',   prog:0,  pendentes:4, concluida: false},
+        {nome:'Arthur',   prog:100, pendentes:0, concluida: true},
+      ]
+    },
+    { 
+      nome: 'Semana 2',
+      tarefas: 20, concluidas: 8,
+      pessoas: [
+        {nome:'Victoria', prog:50, pendentes:2, concluida: false},
+        {nome:'Sabrina',  prog:0,  pendentes:3, concluida: false},
+        {nome:'Ester',    prog:100, pendentes:0, concluida: true},
+        {nome:'Rafael',   prog:50, pendentes:2, concluida: false},
+        {nome:'Samuel',   prog:0,  pendentes:4, concluida: false},
+        {nome:'Arthur',   prog:100, pendentes:0, concluida: true},
+      ]
+    },
+    { 
+      nome: 'Semana 3',
+      tarefas: 20, concluidas: 8,
+      pessoas: [
+        {nome:'Victoria', prog:50, pendentes:2, concluida: false},
+        {nome:'Sabrina',  prog:0,  pendentes:3, concluida: false},
+        {nome:'Ester',    prog:100, pendentes:0, concluida: true},
+        {nome:'Rafael',   prog:50, pendentes:2, concluida: false},
+        {nome:'Samuel',   prog:0,  pendentes:4, concluida: false},
+        {nome:'Arthur',   prog:100, pendentes:0, concluida: true},
+      ]
+    },
+    { 
+      nome: 'Semana 4',
+      tarefas: 20, concluidas: 8,
+      pessoas: [
+        {nome:'Victoria', prog:50, pendentes:2, concluida: false},
+        {nome:'Sabrina',  prog:0,  pendentes:3, concluida: false},
+        {nome:'Ester',    prog:100, pendentes:0, concluida: true},
+        {nome:'Rafael',   prog:50, pendentes:2, concluida: false},
+        {nome:'Samuel',   prog:0,  pendentes:4, concluida: false},
+        {nome:'Arthur',   prog:100, pendentes:0, concluida: true},
+      ]
+    }
+  ]
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  event.target.classList.add('active');
+  render();
+}
+
+function getStatus(prog, concluida) {
+  if (concluida) return {label:'Concluído', cls:'badge-concluido', dot:'#5D82AE'};
+  return {label:'Pendente', cls:'badge-pendente', dot:'#FF4444'};
+}
+
+function renderTable(semanaIdx) {
+  const semana = state.semanas[semanaIdx];
+  const tableId = `colab-s${semanaIdx + 1}`;
+  const tbody = document.getElementById(tableId);
+  
+  tbody.innerHTML = semana.pessoas.map((p, i) => {
+    const st = getStatus(p.prog, p.concluida);
+    const av = AVATAR_COLORS[i % AVATAR_COLORS.length];
+    return `<tr>
+      <td><div class="name-cell"><div class="av" style="background:${av.bg};color:${av.color}">${p.nome.slice(0,2)}</div>${p.nome}</div></td>
+      <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:${p.prog}%"></div></div><span class="bar-pct">${p.prog}%</span></div></td>
+      <td><span class="tasks-badge ${p.pendentes>=3?'high':''}">${p.pendentes}</span></td>
+      <td><span style="font-weight: 700; color: ${p.concluida ? '#5D82AE' : '#FF4444'};">${p.concluida ? '✓' : '✗'}</span></td>
+      <td><span class="badge ${st.cls}"><span class="dot" style="background:${st.dot}"></span>${st.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderKPIs(semanaIdx) {
+  const semana = state.semanas[semanaIdx];
+  const pendentes = semana.tarefas - semana.concluidas;
+  const pct = Math.round((semana.concluidas/semana.tarefas)*100);
+  
+  const prefix = `kpi-s${semanaIdx + 1}`;
+  document.getElementById(`${prefix}-tarefas`).textContent = semana.tarefas;
+  document.getElementById(`${prefix}-sub`).textContent = semana.concluidas+' concluídas';
+  document.getElementById(`${prefix}-pendentes`).textContent = pendentes;
+  document.getElementById(`${prefix}-pct`).textContent = pct+'%';
+  document.getElementById(`${prefix}-pct-sub`).textContent = semana.concluidas+' de '+semana.tarefas;
+}
+
+function renderAlerts(semanaIdx) {
+  const semana = state.semanas[semanaIdx];
+  const atrasados = semana.pessoas.filter(p => !p.concluida && p.pendentes > 0);
+  const alertId = `alerts-s${semanaIdx + 1}`;
+  
+  document.getElementById(alertId).innerHTML = atrasados.map(p =>
+    `<div class="alert"><strong>${p.nome}</strong> — ${p.pendentes} ${p.pendentes===1?'tarefa':'tarefas'} pendente${p.pendentes>1?'s':''}. Verificar bloqueios.</div>`
+  ).join('');
+}
+
+function renderMonthTable() {
+  const tbody = document.getElementById('colab-mes');
+  const nomes = new Set();
+  
+  state.semanas.forEach(s => s.pessoas.forEach(p => nomes.add(p.nome)));
+  
+  tbody.innerHTML = Array.from(nomes).map(nome => {
+    const dados = state.semanas.flatMap(s => s.pessoas.filter(p => p.nome === nome));
+    const totalTarefas = dados.length * (dados[0] ? (dados[0].pendentes + (dados[0].concluida ? 1 : 0)) : 0);
+    const totalConcluidas = dados.filter(d => d.concluida).length;
+    const totalPendentes = dados.filter(d => !d.concluida).length;
+    const pct = totalTarefas > 0 ? Math.round((totalConcluidas / (totalConcluidas + totalPendentes)) * 100) : 0;
+    
+    const av = AVATAR_COLORS[Array.from(nomes).indexOf(nome) % AVATAR_COLORS.length];
+    const st = pct >= 50 ? {label:'Concluído', cls:'badge-concluido'} : {label:'Pendente', cls:'badge-pendente'};
+    
+    return `<tr>
+      <td><div class="name-cell"><div class="av" style="background:${av.bg};color:${av.color}">${nome.slice(0,2)}</div>${nome}</div></td>
+      <td><span style="font-weight: 700;">${totalConcluidas + totalPendentes}</span></td>
+      <td><span style="font-weight: 700; color: #5D82AE;">${totalConcluidas}</span></td>
+      <td><span style="font-weight: 700; color: #FF4444;">${totalPendentes}</span></td>
+      <td><span style="font-weight: 700; color: ${pct >= 50 ? '#5D82AE' : '#FF4444'};">${pct}%</span></td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMonthKPIs() {
+  const totalTarefas = state.semanas.reduce((sum, s) => sum + s.tarefas, 0);
+  const totalConcluidas = state.semanas.reduce((sum, s) => sum + s.concluidas, 0);
+  const totalPendentes = totalTarefas - totalConcluidas;
+  const pct = Math.round((totalConcluidas/totalTarefas)*100);
+  
+  document.getElementById('kpi-mes-tarefas').textContent = totalTarefas;
+  document.getElementById('kpi-mes-sub').textContent = totalConcluidas+' concluídas';
+  document.getElementById('kpi-mes-pendentes').textContent = totalPendentes;
+  document.getElementById('kpi-mes-pct').textContent = pct+'%';
+  document.getElementById('kpi-mes-pct-sub').textContent = totalConcluidas+' de '+totalTarefas;
+}
+
+function render() {
+  for(let i = 0; i < 4; i++) {
+    renderKPIs(i);
+    renderTable(i);
+    renderAlerts(i);
+  }
+  renderMonthKPIs();
+  renderMonthTable();
+}
+
+function toggleEdit() {
+  const panel = document.getElementById('edit-panel');
+  const btn = document.getElementById('edit-toggle-btn');
+  
+  if (panel.style.display==='none'||!panel.style.display) {
+    let html = '';
+    state.semanas.forEach((s, idx) => {
+      html += `<h4 style="font-size: 13px; font-weight: 700; margin: 1rem 0 0.75rem; color: #1E1E1D;">${s.nome}</h4>`;
+      html += `<div class="edit-grid" style="margin-bottom: 1rem;">
+        <div class="edit-field"><label>Tarefas</label><input id="e-s${idx}-tarefas" type="number" value="${s.tarefas}"></div>
+        <div class="edit-field"><label>Concluídas</label><input id="e-s${idx}-concluidas" type="number" value="${s.concluidas}"></div>
+      </div>`;
+      s.pessoas.forEach((p, pIdx) => {
+        html += `<div class="row-edit">
+          <div class="row-edit-header">${p.nome}</div>
+          <div class="row-edit-fields">
+            <div class="edit-field"><label>Progresso (%)</label><input id="e-s${idx}-p${pIdx}-prog" type="number" min="0" max="100" value="${p.prog}"></div>
+            <div class="edit-field"><label>Pendentes</label><input id="e-s${idx}-p${pIdx}-pend" type="number" value="${p.pendentes}"></div>
+            <div class="edit-field"><label>Concluído</label><select id="e-s${idx}-p${pIdx}-conc"><option value="0">Não</option><option value="1" ${p.concluida?'selected':''}>Sim</option></select></div>
+          </div>
+        </div>`;
+      });
+    });
+    document.getElementById('edit-content').innerHTML = html;
+    panel.style.display='block';
+    btn.textContent='✕ Fechar';
+  } else {
+    panel.style.display='none';
+    btn.textContent='✏️ Editar';
+  }
+}
+
+function applyData() {
+  state.semanas.forEach((s, idx) => {
+    s.tarefas = parseInt(document.getElementById(`e-s${idx}-tarefas`).value)||s.tarefas;
+    s.concluidas = parseInt(document.getElementById(`e-s${idx}-concluidas`).value)||s.concluidas;
+    s.pessoas.forEach((p, pIdx) => {
+      p.prog = Math.min(100,Math.max(0,parseInt(document.getElementById(`e-s${idx}-p${pIdx}-prog`).value)||p.prog));
+      p.pendentes = parseInt(document.getElementById(`e-s${idx}-p${pIdx}-pend`).value)??p.pendentes;
+      p.concluida = parseInt(document.getElementById(`e-s${idx}-p${pIdx}-conc`).value)===1;
+    });
+  });
+  render();
+  toggleEdit();
+}
+
+render();
+</script>
+</body>
+</html>
